@@ -3,7 +3,7 @@
 import { useState } from "react"
 
 
-export default MyApp() {
+export default function MyApp() {
    const [input , setInput ] = useState("") ;
    const [ reply , setReply ] = useState("")  ;
    const [loading , setLoading ] = useState(false) ;
@@ -17,14 +17,26 @@ export default MyApp() {
         body : JSON.stringify({prompt : input}),
     });
     const data = await res.json();
-    setReply(data.response)
+    setReply(data.response);
     setLoading(false);
    }
    return (
+    <main style = {{ padding : "2rem"}} >
+        <h1> Fora AI</h1>
 
+        <input
+         value = {input} 
+         onChange ={(e) => setInput(e.target.value)}
+         placeholder="ask anything"
+         />
+        
+        <button onClick={sendMesseges} disabled = {loading}>
+            {loading ? "Thinking..." : "Send"}
+        </button>
+        <p>{reply}</p>
+
+    </main>
    )
-
-
 
 }
  

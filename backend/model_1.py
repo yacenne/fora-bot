@@ -10,7 +10,7 @@ load_dotenv()
 llm = ChatOpenAI(
     api_key=os.getenv("OPENROUTER_API_KEY"),
     base_url="https://openrouter.ai/api/v1",
-    model= "google/gemini-3.1-flash-lite")
+    model= "qwen/qwen3.7-flash")
 
 class Chatbot(TypedDict):
     prompt: str
