@@ -10,11 +10,9 @@ load_dotenv()
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 llm = ChatNVIDIA(
-  model="deepseek-ai/deepseek-v4-flash-0731",
+  model="meta/muse-glimmer-30b",
   api_key=os.getenv("NVIDIA_API_KEY"), 
-  temperature=1,
-  top_p=0.95,
-  max_tokens=8192,
+ 
 )
 
 
