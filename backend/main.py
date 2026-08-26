@@ -15,10 +15,6 @@ app.add_middleware(
 )
 
 
-@app.get("/")
-async def root():
-    return {"message": "Welcome to the Fora AI Chatbot Backend! Use /docs to test the API."}
-
 
 class PromptIn(BaseModel):
     prompt: str

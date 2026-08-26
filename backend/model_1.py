@@ -1,5 +1,5 @@
 from langgraph.graph import StateGraph, START, END 
-from langchain_openai import ChatOpenAI
+
 from dotenv import load_dotenv
 from typing import TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
@@ -7,10 +7,17 @@ import os
 
 load_dotenv()
 
-llm = ChatOpenAI(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="https://openrouter.ai/api/v1",
-    model= "qwen/qwen3.7-flash")
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
+
+llm = ChatNVIDIA(
+  model="meta/muse-glimmer-30b",
+  api_key=os.getenv("NVIDIA_API_KEY"), 
+  temperature=1,
+  top_p=0.95,
+  max_tokens=8192,
+)
+
+
 
 class Chatbot(TypedDict):
     prompt: str
