@@ -1,3 +1,4 @@
+from fastapi.responses import StreamingResponse
 from fastapi import FastAPI
 from pydantic import BaseModel
 from model_1 import workflow
@@ -15,14 +16,34 @@ app.add_middleware(
 )
 
 
-
 class PromptIn(BaseModel):
     prompt: str
 
- 
+
+async def generate_stream(prompt:str):
+     config = {"configurable":{"thread_id":"default-thread"}}
+
+     async for msg,metadata in workflow.astream(
+        {"prompt":prompt},
+        config = config, 
+        stream_mode = "messages"
+     ):
+
+
+        if msg.content :
+            yield msg.content
+
+
+
+
+
 
 @app.post("/chat")
 async def chat(input_text: PromptIn):
-    response = workflow.invoke({"prompt" : input_text.prompt},config={"configurable": {"thread_id": "default-thread"}})
-    return {"response" : response.get("response", "")}
+    
+    return StreamingResponse(
+
+        generate_stream(input_text.prompt), media_type = "text/plain"
+        
+    )
 
