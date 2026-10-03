@@ -4,3 +4,10 @@ pydantic
 langgraph
 langchain-nvidia-ai-endpoints
 python-dotenv
+ddgs
+duckduckgo-search
+langgraph-checkpoint-sqlite
+faiss-cpu
+langchain-text-splitters
+langchain-community
+python-multipart

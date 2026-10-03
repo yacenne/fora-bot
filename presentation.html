@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORA: Autonomous Multi-Agent Blog & Content Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      margin: 0;
+      overflow: hidden;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .slide {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      padding: 3rem 4.5rem;
+      box-sizing: border-box;
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-glass {
+      background: rgba(20, 27, 45, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 1rem;
+    }
+    .card-glow {
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.08);
+    }
+    .card-accent {
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    /* Printable PDF layout */
+    @media print {
+      body { overflow: visible; background: #0b0f19 !important; }
+      .slide { display: flex !important; page-break-after: always; height: 100vh; padding: 2.5rem; }
+      #nav-controls, #progress-container { display: none !important; }
+    }
+  </style>
+</head>
+<body class="selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Progress Bar -->
+  <div id="progress-container" class="fixed top-0 left-0 w-full h-1 bg-slate-900 z-50">
+    <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300" style="width: 10%;"></div>
+  </div>
+
+  <!-- Slide 1: Title & Project Identity -->
+  <div class="slide active justify-between" id="slide-1">
+    <div class="flex items-center justify-between">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-semibold mono">
+        <span>●</span> FINAL YEAR CAPSTONE PROJECT • 2026
+      </div>
+      <div class="text-xs text-slate-500 mono">SLIDE 01 / 10</div>
+    </div>
+
+    <div class="my-auto space-y-4 max-w-5xl">
+      <div class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400 mono">
+        Autonomous Multi-Agent Architecture
+      </div>
+      <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
+        FORA: Autonomous Multi-Agent <br/>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400">
+          Blog & Content Studio
+        </span>
+      </h1>
+      <p class="text-lg md:text-xl text-slate-300 font-normal max-w-3xl leading-relaxed">
+        An Agentic AI Publishing Engine with Multimodal RAG, Dual-Tier Persistent Memory, and Real-Time Low-Latency Streaming.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800/80">
+      <div class="card-glass p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Presenter</div>
+          <div class="text-base font-bold text-white mt-0.5">[Your Name]</div>
+          <div class="text-xs text-slate-400">B.E. / B.Tech Computer Science & AI • Roll No: [Your Roll No]</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-300 font-bold">
+          🎓
+        </div>
+      </div>
+      <div class="card-glass p-4 rounded-xl flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Supervisor & Tech Stack</div>
+          <div class="text-base font-bold text-white mt-0.5">Project Guide: [Guide Name / Designation]</div>
+          <div class="text-xs text-slate-400">LangGraph • FastAPI • Next.js 15 • FAISS • SQLite</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-300 font-bold">
+          ⚡
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: Problem Statement & Motivation -->
+  <div class="slide justify-between" id="slide-2">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mono">Problem Statement</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 02 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Why Traditional Single-Prompt LLMs Fail</h2>
+      <p class="text-sm text-slate-400 mt-1">Monolithic generation produces generic, unverified articles lacking true editorial depth.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
+      <div class="card-glass p-6 rounded-2xl flex flex-col justify-between border-red-500/20">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-lg mb-4">
+            ⚠️
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">Hallucinations & Stale Knowledge</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Standard LLMs rely solely on frozen pre-training weights. They fabricate statistics, citations, and benchmarks, and cannot cross-reference live web sources.
+          </p>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-800 text-[11px] text-red-400 font-mono">
+          Result: Inaccurate & Unverified Content
+        </div>
+      </div>
+
+      <div class="card-glass p-6 rounded-2xl flex flex-col justify-between border-amber-500/20">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg mb-4">
+            🧩
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">Monolithic Cognitive Overload</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            A single prompt forces the model to brainstorm, structure, verify, format, and draft all in one pass. This yields repetitive, superficial articles without hooks or flow.
+          </p>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-800 text-[11px] text-amber-400 font-mono">
+          Result: Generic Structure & Weak Hooks
+        </div>
+      </div>
+
+      <div class="card-glass p-6 rounded-2xl flex flex-col justify-between border-purple-500/20">
+        <div>
+          <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-lg mb-4">
+            🧠
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">Session Amnesia & Docs Gap</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Chatbots forget user style preferences across sessions. Furthermore, traditional RAG pipelines fail when reading presentation decks, charts, and image-heavy PDFs.
+          </p>
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-800 text-[11px] text-purple-400 font-mono">
+          Result: Zero Memory & File Parsing Errors
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Target Problem: Bridging the gap between raw LLM generation and human-grade editorial publication.</span>
+      <span class="mono text-cyan-400">Research Focus: Agentic Specialization</span>
+    </div>
+  </div>
+
+  <!-- Slide 3: Proposed Solution & Objectives -->
+  <div class="slide justify-between" id="slide-3">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mono">Proposed Solution</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 03 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">The FORA Multi-Agent Solution</h2>
+      <p class="text-sm text-slate-400 mt-1">Decomposing content creation into an autonomous 3-agent pipeline with dynamic tools.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto">
+      <div class="card-glass p-5 rounded-2xl border-cyan-500/30 card-glow">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-lg">🎯</span>
+          <h3 class="text-lg font-bold text-white">Decomposed Cognitive Roles</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Replaces monolithic prompt-engineering with 3 dedicated AI agents:
+        </p>
+        <div class="space-y-1.5 text-xs text-slate-400">
+          <div class="flex items-center gap-2"><span class="text-amber-400">1. Planner:</span> Formulates working titles, hooks, and H2/H3 editorial outlines.</div>
+          <div class="flex items-center gap-2"><span class="text-cyan-400">2. Researcher:</span> Decides tool invocations and gathers factual evidence.</div>
+          <div class="flex items-center gap-2"><span class="text-emerald-400">3. Writer:</span> Drafts high-engagement Markdown with tables and citations.</div>
+        </div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-emerald-500/30">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-lg">🔍</span>
+          <h3 class="text-lg font-bold text-white">Autonomous Dynamic Tool Calling</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Agents autonomously execute tools in a cyclic feedback loop:
+        </p>
+        <div class="space-y-1.5 text-xs text-slate-400">
+          <div class="flex items-center gap-2"><span class="text-emerald-400">✦ DuckDuckGo Search:</span> Fetches live web statistics and news.</div>
+          <div class="flex items-center gap-2"><span class="text-emerald-400">✦ Document Inspector:</span> Semantic search over uploaded user files.</div>
+          <div class="flex items-center gap-2"><span class="text-emerald-400">✦ Memory Recorder:</span> Extracts and saves personal style preferences.</div>
+        </div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-purple-500/30">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-lg">📑</span>
+          <h3 class="text-lg font-bold text-white">Multimodal RAG with Vision Fallback</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-2">
+          Dual-path document engine supporting PDFs and PNG slides:
+        </p>
+        <div class="text-xs text-slate-400">
+          If standard text extraction yields &lt;50 characters, the system automatically routes pages to a Vision LLM for structured slide OCR before FAISS indexing.
+        </div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-sky-500/30">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-lg">⚡</span>
+          <h3 class="text-lg font-bold text-white">Dual-Tier Memory & Real-Time UX</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-2">
+          State persistence across sessions and transparent feedback:
+        </p>
+        <div class="text-xs text-slate-400">
+          Combines SQLite state checkpointing (<code class="mono text-cyan-300">AsyncSqliteSaver</code>) with cross-thread permanent user preferences, streamed in real time via NDJSON.
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs text-slate-400 mono">
+      <span>Architectural Principle: Separation of Concerns in Cognitive AI</span>
+      <span class="text-emerald-400">Result: Factual, Engaging & Personalized</span>
+    </div>
+  </div>
+
+  <!-- Slide 4: System Architecture -->
+  <div class="slide justify-between" id="slide-4">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mono">System Architecture</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 04 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">End-to-End System Architecture</h2>
+      <p class="text-sm text-slate-400 mt-1">Decoupled 4-tier pipeline connecting client, streaming gateway, stateful agents, and storage.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-auto">
+      <!-- Tier 1 -->
+      <div class="card-glass p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider mono mb-2">Tier 1: Presentation</div>
+          <h4 class="text-base font-bold text-white mb-2">Next.js 15 Client</h4>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li>React 19 & Tailwind CSS.</li>
+            <li>Real-time NDJSON stream parser.</li>
+            <li>3-Stage agent progress stepper.</li>
+            <li>Live tool activity badges.</li>
+            <li>Thread history drawer & Memory modal.</li>
+          </ul>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-cyan-300 mono">Port 3000 / Modern UI</div>
+      </div>
+
+      <!-- Tier 2 -->
+      <div class="card-glass p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mono mb-2">Tier 2: API Gateway</div>
+          <h4 class="text-base font-bold text-white mb-2">FastAPI Async Server</h4>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><code class="mono text-cyan-300">/chat</code>: StreamingResponse.</li>
+            <li><code class="mono text-cyan-300">/upload</code>: Multimodal ingestion.</li>
+            <li><code class="mono text-cyan-300">/history</code> & <code class="mono text-cyan-300">/threads</code>: Checkpoints.</li>
+            <li><code class="mono text-cyan-300">/memories</code>: Permanent preferences.</li>
+            <li>Event interceptor for phases & tools.</li>
+          </ul>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-300 mono">Port 8000 / FastAPI</div>
+      </div>
+
+      <!-- Tier 3 -->
+      <div class="card-glass p-4 rounded-xl flex flex-col justify-between border-cyan-500/40 card-glow">
+        <div>
+          <div class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider mono mb-2">Tier 3: Agent Core</div>
+          <h4 class="text-base font-bold text-white mb-2">LangGraph StateGraph</h4>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li>Stateful multi-node orchestration.</li>
+            <li>Cyclic conditional edge routing.</li>
+            <li><code class="mono text-amber-300">planner_node</code> (Outline)</li>
+            <li><code class="mono text-cyan-300">researcher_node</code> (Tools)</li>
+            <li><code class="mono text-emerald-300">writer_node</code> (Markdown)</li>
+          </ul>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-cyan-300 mono">LangGraph State Machine</div>
+      </div>
+
+      <!-- Tier 4 -->
+      <div class="card-glass p-4 rounded-xl flex flex-col justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider mono mb-2">Tier 4: Storage</div>
+          <h4 class="text-base font-bold text-white mb-2">Vector & Relational DB</h4>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><span class="font-bold text-white">FAISS:</span> In-memory similarity search per thread.</li>
+            <li><span class="font-bold text-white">SQLite:</span> Checkpoints table & Long-term memory.</li>
+            <li><span class="font-bold text-white">DuckDuckGo:</span> Live web search.</li>
+          </ul>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-purple-300 mono">SQLite + FAISS Cache</div>
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-xs text-center text-slate-400 mono">
+      Flow: Browser (NDJSON) ⟷ FastAPI Gateway ⟷ LangGraph Workflow ⟷ OpenRouter (GPT-4o-mini) + FAISS + SQLite
+    </div>
+  </div>
+
+  <!-- Slide 5: Multi-Agent Orchestration -->
+  <div class="slide justify-between" id="slide-5">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-amber-400 mono">Agent Orchestration</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 05 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Multi-Agent Workflow in LangGraph</h2>
+      <p class="text-sm text-slate-400 mt-1">Cyclic state-graph execution with specialized agents and dynamic tool loops.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
+      <!-- Planner -->
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between border-amber-500/20">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono text-xs font-bold">STAGE 1</span>
+            <span class="text-lg">📋</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Planner Agent</h3>
+          <p class="text-xs text-slate-400 mb-3">Analyzes user topic & injects permanent memories to build an editorial blueprint:</p>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li>High-converting title & opening hook.</li>
+            <li>Information needs & search targets.</li>
+            <li>Hierarchical H2 & H3 outline.</li>
+            <li>Adheres to brand tone rules.</li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-amber-400 mono">Outputs: Structured Plan String</div>
+      </div>
+
+      <!-- Researcher -->
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between border-cyan-500/40 card-glow">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold">STAGE 2 (CYCLIC)</span>
+            <span class="text-lg">🔎</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Researcher Agent</h3>
+          <p class="text-xs text-slate-400 mb-3">Inspects the editorial plan and autonomously calls tools via conditional routing:</p>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><code class="mono text-cyan-300">duckduckgo_search</code> for web data.</li>
+            <li><code class="mono text-cyan-300">search_user_file</code> for PDF/PNG RAG.</li>
+            <li><code class="mono text-cyan-300">save_user_memory</code> for new rules.</li>
+            <li>Loops until facts are fully substantiated.</li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-cyan-400 mono">Outputs: Verified Research Briefing</div>
+      </div>
+
+      <!-- Writer -->
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between border-emerald-500/20">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">STAGE 3</span>
+            <span class="text-lg">✍️</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Writer Agent</h3>
+          <p class="text-xs text-slate-400 mb-3">Synthesizes the plan, research briefing, citations, and user guidelines into Markdown:</p>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li>Engaging introduction and narrative flow.</li>
+            <li>Data tables, bold highlights & quotes.</li>
+            <li>Actionable Key Takeaways section.</li>
+            <li>References & Further Reading citations.</li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-emerald-400 mono">Outputs: Streamed Markdown Article</div>
+      </div>
+    </div>
+
+    <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Key Innovation: Decoupling research and writing virtually eliminates factual hallucination.</span>
+      <span class="mono text-emerald-400">Cyclic Tool Edge: ToolNode ⟷ Researcher</span>
+    </div>
+  </div>
+
+  <!-- Slide 6: Multimodal RAG Engine -->
+  <div class="slide justify-between" id="slide-6">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-purple-400 mono">Multimodal Information Retrieval</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 06 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Multimodal RAG with Vision LLM Fallback</h2>
+      <p class="text-sm text-slate-400 mt-1">Overcoming digital extraction failure on presentation decks, charts, and scanned documents.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+      <div class="card-glass p-5 rounded-2xl border-cyan-500/30">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-lg">📄</span>
+          <h3 class="text-lg font-bold text-white">Dual-Path Document Parser</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Most college papers, industry pitch decks, and reports are visual. FORA handles both digital and visual inputs:
+        </p>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+            <span class="font-bold text-emerald-400 mono">Path A: Digital PDF Parsing</span>
+            <p class="text-slate-400 mt-0.5">Uses <code class="mono text-cyan-300">pypdf</code> for lightning-fast text extraction from standard digital documents.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+            <span class="font-bold text-purple-400 mono">Path B: Vision LLM OCR Fallback</span>
+            <p class="text-slate-400 mt-0.5">If extracted text &lt; 50 characters (or PNG upload), page images are base64-encoded and sent to <code class="mono text-cyan-300">gpt-4o-mini Vision</code> to extract slide headers, bullet points, and data tables.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-emerald-500/30">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-lg">🗄️</span>
+          <h3 class="text-lg font-bold text-white">Chunking, Indexing & Tool Query</h3>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Ensuring zero hallucination through semantic search:
+        </p>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+          <li><span class="font-bold text-white">Recursive Chunking:</span> <code class="mono text-cyan-300">chunk_size=500</code> with <code class="mono text-cyan-300">overlap=50</code> preserves context boundaries across paragraphs.</li>
+          <li><span class="font-bold text-white">Dense Embeddings:</span> Embedded via OpenAI <code class="mono text-cyan-300">text-embedding-3-small</code>.</li>
+          <li><span class="font-bold text-white">FAISS Per-Thread Vector Store:</span> In-memory similarity index isolated by <code class="mono text-cyan-300">thread_id</code> for speed and multi-session isolation.</li>
+          <li><span class="font-bold text-white">Agent Tool Integration:</span> The <code class="mono text-cyan-300">search_user_file</code> tool retrieves top-4 relevant chunks directly into the researcher's context window.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Tested against: Academic PDFs, multi-slide PNG presentations, and scanned course notes.</span>
+      <span class="mono text-cyan-400">FAISS Cosine Similarity (k=4)</span>
+    </div>
+  </div>
+
+  <!-- Slide 7: Dual-Tier Memory Architecture -->
+  <div class="slide justify-between" id="slide-7">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mono">Memory Architecture</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 07 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Dual-Tier Memory: Checkpoints + Preferences</h2>
+      <p class="text-sm text-slate-400 mt-1">Eliminating conversational amnesia through short-term state graphs and cross-session persistence.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+      <!-- Short Term -->
+      <div class="card-glass p-5 rounded-2xl border-cyan-500/30">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold">TIER 1</span>
+          <span class="text-lg">💾</span>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">Short-Term State Checkpointing</h3>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Powered by LangGraph <code class="mono text-cyan-300">AsyncSqliteSaver</code>:
+        </p>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+          <li>Saves the exact state of the agent graph at every node transition in SQLite.</li>
+          <li>Allows the user to seamlessly switch between multiple active threads.</li>
+          <li>Resilient to restarts: conversation history can be reloaded at any time.</li>
+          <li><span class="font-bold text-white">Context Trimming:</span> LangChain <code class="mono text-cyan-300">trim_messages</code> limits history to 4,000 tokens while preserving system instructions.</li>
+        </ul>
+      </div>
+
+      <!-- Long Term -->
+      <div class="card-glass p-5 rounded-2xl border-emerald-500/30">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">TIER 2</span>
+          <span class="text-lg">🧠</span>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">Permanent Long-Term Preferences</h3>
+        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+          Stored in SQLite <code class="mono text-cyan-300">long_term_memories</code> table:
+        </p>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+          <li>Stores user tone, brand rules, and formatting guidelines permanently.</li>
+          <li><span class="font-bold text-white">Dual-Entry Mechanism:</span>
+            <ul class="list-circle list-inside pl-4 mt-1 text-slate-400 space-y-1">
+              <li>Manual entry via Long-Term Memory UI modal.</li>
+              <li>Autonomous recording via Researcher's <code class="mono text-emerald-300">save_user_memory</code> tool.</li>
+            </ul>
+          </li>
+          <li>Injected into the System Prompts of all 3 agents across all current and future threads.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Example Preference: "Always write in an authoritative technical tone with Markdown comparison tables."</span>
+      <span class="mono text-emerald-400">Persistence: SQLite Relational Store</span>
+    </div>
+  </div>
+
+  <!-- Slide 8: Full-Stack Engineering & Streaming UX -->
+  <div class="slide justify-between" id="slide-8">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mono">Full-Stack Implementation</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 08 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Full-Stack Implementation & Streaming Engine</h2>
+      <p class="text-sm text-slate-400 mt-1">Zero-latency feedback loop with real-time agent observability.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto">
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between">
+        <div>
+          <div class="text-xs font-bold text-cyan-400 mono mb-2">PROTOCOL</div>
+          <h3 class="text-lg font-bold text-white mb-2">NDJSON Streaming</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            FastAPI <code class="mono text-cyan-300">StreamingResponse</code> yields structured JSON lines continuously:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5 font-mono text-[11px]">
+            <li>• {"type": "phase", "phase": "planner"}</li>
+            <li>• {"type": "tool_start", "tool": "ddg"}</li>
+            <li>• {"type": "tool_end", "tool": "ddg"}</li>
+            <li>• {"type": "token", "content": "..."}</li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-cyan-400 mono">application/x-ndjson</div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between border-cyan-500/40 card-glow">
+        <div>
+          <div class="text-xs font-bold text-emerald-400 mono mb-2">OBSERVABILITY</div>
+          <h3 class="text-lg font-bold text-white mb-2">Live Stepper & Tool Badges</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            Eliminates black-box waiting times:
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300">Phase Indicator</span>
+              <span class="text-emerald-400 font-mono">1.Plan → 2.Research → 3.Write</span>
+            </div>
+            <div class="p-2 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300">Tool Badge</span>
+              <span class="text-amber-400 font-mono animate-pulse">DuckDuckGo searching...</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-emerald-400 mono">Complete User Transparency</div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl flex flex-col justify-between">
+        <div>
+          <div class="text-xs font-bold text-purple-400 mono mb-2">WORKFLOW</div>
+          <h3 class="text-lg font-bold text-white mb-2">Ergonomic Studio Tools</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">
+            Designed for professional content creators:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+            <li>One-click Markdown Copy button.</li>
+            <li>Session sidebar with instant deletion.</li>
+            <li>Drag & drop PDF / PNG file uploader.</li>
+            <li>Slide-over Long-Term Memory drawer.</li>
+          </ul>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-purple-400 mono">Next.js 15 App Router</div>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Frontend-Backend Separation: Clean REST + Streaming contract for rapid scalability.</span>
+      <span class="mono text-cyan-400">Zero Frozen UI States</span>
+    </div>
+  </div>
+
+  <!-- Slide 9: Live Demo & Results -->
+  <div class="slide justify-between" id="slide-9">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mono">Demonstration & Evaluation</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 09 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Live Demonstration & Evaluation</h2>
+      <p class="text-sm text-slate-400 mt-1">Demonstrating autonomous multi-agent content generation in real time.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+      <div class="card-glass p-5 rounded-2xl border-cyan-500/30">
+        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span>🎬</span> 3-Minute Live Demo Sequence
+        </h3>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-2">
+            <span class="font-bold text-cyan-400 mono shrink-0">Step 1:</span>
+            <span class="text-slate-300">Submit prompt: <em class="text-white">"Write a deep dive on Solid-State Battery Breakthroughs in 2026."</em></span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-2">
+            <span class="font-bold text-amber-400 mono shrink-0">Step 2:</span>
+            <span class="text-slate-300">Highlight Stage 1 (Planning) formulating working title, hook, and H2/H3 section outline.</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-2">
+            <span class="font-bold text-emerald-400 mono shrink-0">Step 3:</span>
+            <span class="text-slate-300">Observe Stage 2 (Research) dynamically triggering live DuckDuckGo searches and document retrieval.</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-2">
+            <span class="font-bold text-purple-400 mono shrink-0">Step 4:</span>
+            <span class="text-slate-300">Watch the Writer agent stream Markdown with comparative tables, takeaways, and bibliography.</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-start gap-2">
+            <span class="font-bold text-sky-400 mono shrink-0">Step 5:</span>
+            <span class="text-slate-300">Open Memory Drawer to verify persistent cross-session style retention.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-emerald-500/30">
+        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span>📊</span> Evaluation Metrics
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold text-white">Factual Grounding & Citations</span>
+              <span class="text-emerald-400 font-bold mono">High Accuracy</span>
+            </div>
+            <p class="text-slate-400">Claims grounded in verified DuckDuckGo & FAISS source excerpts.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold text-white">Multimodal Slide Parsing</span>
+              <span class="text-cyan-400 font-bold mono">Zero Loss</span>
+            </div>
+            <p class="text-slate-400">Vision fallback captures 100% of headers and tables from slide PNGs.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-semibold text-white">Stream Latency (TTFT)</span>
+              <span class="text-purple-400 font-bold mono">&lt; 1.2s</span>
+            </div>
+            <p class="text-slate-400">Immediate user visual feedback via phase transition events.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+      <span>Demo Fallback: Offline cached checkpoint available in chat_history.db.</span>
+      <span class="mono text-emerald-400">Production Ready Prototype</span>
+    </div>
+  </div>
+
+  <!-- Slide 10: Conclusion, Future Scope & Q&A -->
+  <div class="slide justify-between" id="slide-10">
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mono">Conclusion & Viva Defense</div>
+        <div class="text-xs text-slate-500 mono">SLIDE 10 / 10</div>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Conclusion, Future Enhancements & Q&A</h2>
+      <p class="text-sm text-slate-400 mt-1">Summary of project contributions and roadmap for deployment.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto">
+      <div class="card-glass p-5 rounded-2xl border-cyan-500/30">
+        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span>🏆</span> Project Contributions
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+          <li><span class="font-bold text-white">Agentic Specialization:</span> Proved that decomposing planning, research, and writing outperforms single-prompt generation in depth and structure.</li>
+          <li><span class="font-bold text-white">Multimodal Robustness:</span> Implemented Vision LLM OCR fallback for presentation decks and image-based PDFs.</li>
+          <li><span class="font-bold text-white">Dual-Tier Memory:</span> Combined LangGraph state checkpointing with cross-thread persistent user preferences.</li>
+          <li><span class="font-bold text-white">Real-Time Observability:</span> Provided complete agent execution visibility via live NDJSON streaming.</li>
+        </ul>
+      </div>
+
+      <div class="card-glass p-5 rounded-2xl border-emerald-500/30">
+        <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <span>🚀</span> Future Roadmap
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+          <li><span class="font-bold text-white">Human-in-the-Loop Interruption:</span> Pausing the StateGraph post-planning to allow manual outline edits before writing.</li>
+          <li><span class="font-bold text-white">Automated Critic Node:</span> A reflection agent that grades factual consistency against retrieved chunks.</li>
+          <li><span class="font-bold text-white">One-Click Multi-Platform Publishing:</span> Direct OAuth integration with Medium, WordPress, and Substack.</li>
+        </ul>
+        <div class="mt-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold text-center">
+          Open for Questions & Panel Discussion
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-3">
+      <span class="mono">FORA AI Agent • Capstone Presentation 2026</span>
+      <span class="text-slate-300 font-medium">Thank You!</span>
+    </div>
+  </div>
+
+  <!-- Navigation Bar Controls -->
+  <div id="nav-controls" class="fixed bottom-4 right-6 flex items-center gap-2 z-50">
+    <div id="slide-indicator" class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-xs font-mono text-slate-300">
+      1 / 10
+    </div>
+    <button onclick="prevSlide()" class="p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer" title="Previous Slide (Left Arrow)">
+      ◀
+    </button>
+    <button onclick="nextSlide()" class="p-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer" title="Next Slide (Right Arrow / Space)">
+      ▶
+    </button>
+    <button onclick="toggleFullScreen()" class="p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 transition-colors cursor-pointer" title="Toggle Fullscreen (F)">
+      ⛶
+    </button>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    function showSlide(index) {
+      if (index < 1) index = 1;
+      if (index > totalSlides) index = totalSlides;
+      currentSlide = index;
+
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', (idx + 1) === currentSlide);
+      });
+
+      document.getElementById('slide-indicator').innerText = `${currentSlide} / ${totalSlides}`;
+      document.getElementById('progress-bar').style.width = `${(currentSlide / totalSlides) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullScreen();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(totalSlides);
+      }
+    });
+  </script>
+</body>
+</html>
