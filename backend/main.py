@@ -18,6 +18,16 @@ from pydantic import BaseModel, Field
 
 from blog_agent import blog_app, safe_slug
 
+try:
+    from graph import app as gemini_blog_graph
+except Exception:
+    gemini_blog_graph = None
+
+try:
+    from sse_starlette.sse import EventSourceResponse
+except Exception:
+    EventSourceResponse = None
+
 app = FastAPI(
     title="Blog Writing Agent API",
     description="LangGraph Multi-Agent Technical Blog Generator with Research, Planning & Image Synthesis",
@@ -339,3 +349,84 @@ async def generate_blog_stream(req: GenerateRequest):
             "X-Accel-Buffering": "no"
         }
     )
+
+
+class BlogRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/blog/generate")
+async def generate_blog_gemini(request: BlogRequest):
+    """Generate technical blog using Google Gemini multi-agent LangGraph workflow."""
+    if not gemini_blog_graph:
+        raise HTTPException(status_code=500, detail="Gemini graph agent is not configured or failed to load")
+
+    async def event_generator():
+        try:
+            yield {
+                "event": "progress",
+                "data": json.dumps({"message": "Starting multi-agent pipeline..."}),
+            }
+
+            final_state = {}
+            initial_state = {
+                "topic": request.topic,
+                "as_of": date.today().isoformat(),
+                "sections": [],
+            }
+
+            async for event in gemini_blog_graph.astream(initial_state, stream_mode="updates"):
+                for node_name, node_output in event.items():
+                    if isinstance(node_output, dict):
+                        final_state.update(node_output)
+
+                    if node_name == "router":
+                        mode = node_output.get("mode", "standard")
+                        msg = f"Router: Mode '{mode}' selected"
+                    elif node_name == "research":
+                        evidence_count = len(node_output.get("evidence", []))
+                        msg = f"Research complete ({evidence_count} sources found)"
+                    elif node_name == "orchestrator":
+                        tasks_count = len(node_output.get("plan", {}).tasks if hasattr(node_output.get("plan"), "tasks") else [])
+                        msg = f"Plan created: {tasks_count} sections outlined"
+                    elif node_name == "worker":
+                        msg = "Drafting sections..."
+                    elif node_name == "reducer":
+                        msg = "Images planned & content merged"
+                    else:
+                        msg = f"{node_name} completed"
+
+                    yield {
+                        "event": "progress",
+                        "data": json.dumps({"node": node_name, "message": msg}),
+                    }
+
+            final_blog = final_state.get("final") or final_state.get("merged_md") or ""
+            plan_obj = final_state.get("plan")
+            plan_dump = plan_obj.model_dump() if hasattr(plan_obj, "model_dump") else None
+
+            yield {
+                "event": "complete",
+                "data": json.dumps({
+                    "blog": final_blog,
+                    "plan": plan_dump,
+                }),
+            }
+        except Exception as exc:
+            yield {
+                "event": "error",
+                "data": json.dumps({"message": str(exc)}),
+            }
+
+    if EventSourceResponse:
+        return EventSourceResponse(event_generator())
+    else:
+        async def raw_stream():
+            async for ev in event_generator():
+                yield f"event: {ev['event']}\ndata: {ev['data']}\n\n"
+        return StreamingResponse(
+            raw_stream(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive"}
+        )
+

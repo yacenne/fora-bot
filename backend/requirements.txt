@@ -11,3 +11,5 @@ faiss-cpu
 langchain-text-splitters
 langchain-community
 python-multipart
+langchain-google-genai
+sse-starlette
